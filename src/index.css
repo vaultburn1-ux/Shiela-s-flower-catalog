@@ -1,0 +1,675 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: Arial, Helvetica, sans-serif;
+  --font-serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  /* Fonts that echo the logo: a Book Antiqua-style serif and a brush script. */
+  --font-logo-serif: "Book Antiqua", "Palatino Linotype", Palatino, "URW Palladio L", Georgia, serif;
+  --font-logo-script: "Brush Script MT", "Brush Script Std", "Segoe Script", "Lucida Handwriting", cursive;
+
+  --color-magenta: #b3205f;
+  --color-magenta-dark: #8a1648;
+  --color-blush: #fceaf2;
+  /* Hero blush (#fceaf2), a touch darker. */
+  --color-header: #f6d3e3;
+  /* Hero blush (#fceaf2), lightened: the page background. */
+  --color-blush-light: #fef6fa;
+  --color-leaf: #1f5f46;
+  --color-leaf-tint: #e4f1ea;
+  --color-ink: #23201f;
+  --color-stone: #6b6468;
+  --color-line: #e6dce1;
+
+  /* Match the breakpoints the site was designed around. */
+  --breakpoint-md: 760px;
+  --breakpoint-lg: 860px;
+
+  /* Hero petals: drift carries each one across the screen, sway bobs and spins it. */
+  --animate-drift: drift 28s linear infinite;
+  --animate-sway: sway 7s ease-in-out infinite;
+
+  @keyframes drift {
+    from {
+      transform: translateX(-8vw);
+    }
+    to {
+      transform: translateX(108vw);
+    }
+  }
+  @keyframes sway {
+    0% {
+      transform: translateY(0) rotate(0deg);
+    }
+    25% {
+      transform: translateY(-34px) rotate(90deg);
+    }
+    50% {
+      transform: translateY(14px) rotate(180deg);
+    }
+    75% {
+      transform: translateY(-22px) rotate(270deg);
+    }
+    100% {
+      transform: translateY(0) rotate(360deg);
+    }
+  }
+}
+
+/* Page container: centered, 1120px max, 20px side padding. */
+@utility wrap {
+  margin-inline: auto;
+  max-width: 1120px;
+  padding-inline: 20px;
+}
+
+/* Wide container for the header and hero: nearly full width with a small,
+   screen-relative side margin, so content sits close to the left edge. */
+@utility wrap-wide {
+  margin-inline: auto;
+  max-width: 1600px;
+  padding-inline: clamp(16px, 2.5vw, 40px);
+}
+
+/* Header and hero: full width, pushed to the left edge. The left margin is small and fixed, so the
+   logo and the hero text line up; the right margin stays the same as wrap-wide. */
+@utility wrap-left {
+  margin-inline: 0;
+  max-width: none;
+  padding-inline-start: 2.5%;
+  padding-inline-end: clamp(16px, 2.5vw, 40px);
+}
+
+@layer base {
+  body {
+    @apply bg-blush-light text-ink;
+  }
+  h1,
+  h2,
+  h3 {
+    line-height: 1.15;
+    margin: 0 0 0.5em;
+  }
+  h1 {
+    font-size: clamp(2rem, 5vw, 3.2rem);
+  }
+  h2 {
+    font-size: 1.5rem;
+  }
+  h3 {
+    font-size: 1.05rem;
+  }
+  p {
+    margin: 0 0 1em;
+    max-width: 62ch;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-leaf);
+    outline-offset: 2px;
+  }
+  input,
+  select,
+  textarea {
+    @apply w-full rounded border border-[#b9aeb4] bg-white p-2.5 text-ink;
+  }
+  input[type="checkbox"] {
+    @apply w-auto;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-block cursor-pointer rounded border-2 border-magenta bg-magenta px-[1.3em] py-[.65em] text-base font-bold text-white hover:border-magenta-dark hover:bg-magenta-dark;
+  }
+  .btn-ghost {
+    @apply bg-transparent text-magenta hover:bg-blush hover:text-magenta-dark;
+  }
+  .btn-danger {
+    @apply border-[#b42318] bg-white text-[#b42318] hover:border-[#b42318] hover:bg-white hover:text-[#b42318];
+  }
+  .btn-light {
+    @apply border-white text-white hover:border-white hover:bg-white/15 hover:text-white;
+  }
+
+  /* Photo placeholder box. Add aspect-* / margin utilities to vary it. */
+  .ph {
+    @apply grid aspect-[4/5] place-items-center rounded-xs bg-[linear-gradient(160deg,#F6C9DC,#E4F1EA)] text-[.9rem] text-stone;
+  }
+
+  /* Label that stacks its text above a form control. */
+  .field {
+    @apply grid gap-1.5 font-bold;
+  }
+
+  /* White rounded card used for each block of the staff pages. */
+  .panel {
+    @apply mb-5 rounded-2xl border border-magenta/20 bg-white p-6 shadow-[0_6px_18px_rgba(138,22,72,.08)];
+  }
+
+  .tbl {
+    @apply w-full border-separate border-spacing-0 overflow-hidden rounded-2xl border border-line bg-white;
+  }
+  .tbl th {
+    @apply border-b border-line bg-blush px-4 py-3 text-left text-[.78rem] font-bold tracking-[.1em] text-leaf uppercase;
+  }
+  .tbl td {
+    @apply border-b border-line px-4 py-3 text-left;
+  }
+  .tbl tbody tr:last-child td {
+    @apply border-b-0;
+  }
+  .tbl tbody tr:hover td {
+    @apply bg-blush-light;
+  }
+}
+
+/* ---------- Smooth button + dropdown motion ----------
+   Plain CSS (not @apply) so it always applies. It uses the individual
+   `translate` / `scale` properties so it never clashes with Tailwind utilities,
+   and it is deliberately NOT switched off by the OS "reduce motion" setting. */
+button,
+.btn,
+select {
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    translate 0.2s ease,
+    scale 0.15s ease;
+}
+
+button:not(:disabled):hover,
+.btn:hover {
+  translate: 0 -2px;
+}
+button:not(:disabled):active,
+.btn:active {
+  translate: 0 0;
+  scale: 0.95;
+}
+
+.btn:hover {
+  box-shadow: 0 6px 14px rgba(138, 22, 72, 0.25);
+}
+.btn:active {
+  box-shadow: none;
+}
+
+select {
+  cursor: pointer;
+}
+select:hover {
+  border-color: var(--color-magenta);
+  box-shadow: 0 2px 8px rgba(179, 32, 95, 0.18);
+}
+select:focus {
+  border-color: var(--color-magenta);
+  box-shadow: 0 0 0 3px rgba(179, 32, 95, 0.18);
+}
+select:active {
+  scale: 0.98;
+}
+
+/* Occasions dropdown: fades and slides in; items slide on hover and press. */
+@keyframes dropdown-in {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+.group:hover > .dropdown-menu,
+.group:focus-within > .dropdown-menu {
+  animation: dropdown-in 0.22s ease-out;
+}
+.dropdown-menu a {
+  transition:
+    background-color 0.15s ease,
+    padding-left 0.15s ease,
+    scale 0.12s ease;
+}
+.dropdown-menu a:hover {
+  padding-left: 1.25rem;
+}
+.dropdown-menu a:active {
+  scale: 0.97;
+  background-color: rgba(179, 32, 95, 0.12);
+}
+
+/* Small leaf tucked onto the corner of a button. Add "btn-leaf" next to "btn".
+   It perks up on hover and tucks back on click. */
+.btn-leaf {
+  position: relative;
+}
+.btn-leaf::after {
+  content: "";
+  position: absolute;
+  top: -11px;
+  right: -7px;
+  width: 24px;
+  height: 24px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 56C6 30 22 8 56 6c2 30-14 50-48 50Z' fill='%232f8a5f'/%3E%3Cpath d='M8 56C22 40 34 28 50 12' fill='none' stroke='%23fff' stroke-opacity='.55' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  rotate: 15deg;
+  pointer-events: none;
+  transition:
+    rotate 0.25s ease,
+    scale 0.25s ease;
+}
+.btn-leaf:hover::after {
+  rotate: 40deg;
+  scale: 1.2;
+}
+.btn-leaf:active::after {
+  rotate: 5deg;
+  scale: 0.9;
+}
+
+/* Header navigation: pill links that share the look of the site's buttons. */
+.nav-link {
+  display: inline-block;
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 0.4em 1.05em;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-ink);
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    translate 0.2s ease,
+    scale 0.15s ease;
+}
+.nav-link:hover,
+.group:hover > .nav-link,
+.group:focus-within > .nav-link {
+  translate: 0 -2px;
+  border-color: rgba(179, 32, 95, 0.3);
+  background-color: rgba(255, 255, 255, 0.75);
+  color: var(--color-magenta);
+  box-shadow: 0 4px 10px rgba(138, 22, 72, 0.15);
+}
+.nav-link:active {
+  translate: 0 0;
+  scale: 0.95;
+  box-shadow: none;
+}
+/* The page you are on. */
+.nav-link.active {
+  border-color: var(--color-magenta);
+  background-color: var(--color-magenta);
+  color: #fff;
+  box-shadow: none;
+}
+.nav-link.active:hover {
+  border-color: var(--color-magenta-dark);
+  background-color: var(--color-magenta-dark);
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(138, 22, 72, 0.25);
+}
+
+/* Staff sidebar: the same pill links, in the green of the "Shop by occasion" band. */
+.admin-side .nav-link:hover {
+  border-color: rgba(31, 95, 70, 0.4);
+  color: var(--color-leaf);
+  box-shadow: 0 4px 10px rgba(31, 95, 70, 0.18);
+}
+.admin-side .nav-link.active,
+.admin-side .nav-link.active:hover {
+  border-color: var(--color-leaf);
+  background-color: var(--color-leaf);
+  color: #fff;
+  box-shadow: none;
+}
+.admin-side .nav-link.active:hover {
+  box-shadow: 0 4px 10px rgba(31, 95, 70, 0.25);
+}
+
+/* The sidebar flowers are white, with a faint green edge so they still show on the green. */
+.admin-side .nav-link::before,
+.admin-side .nav-link.active::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23ffffff' stroke='%231f5f46' stroke-opacity='.3' stroke-width='.7'%3E%3Ccircle cx='12' cy='5.5' r='4.2'/%3E%3Ccircle cx='18.18' cy='9.99' r='4.2'/%3E%3Ccircle cx='15.82' cy='17.26' r='4.2'/%3E%3Ccircle cx='8.18' cy='17.26' r='4.2'/%3E%3Ccircle cx='5.82' cy='9.99' r='4.2'/%3E%3C/g%3E%3Ccircle cx='12' cy='12' r='2.8' fill='%23f6c453'/%3E%3C/svg%3E");
+}
+/* No scroll bar on the sidebar (it can still scroll on a very short screen). */
+.admin-side {
+  scrollbar-width: none;
+}
+.admin-side::-webkit-scrollbar {
+  display: none;
+}
+
+/* Small flower on each header pill. It spins a little on hover. */
+.nav-link::before {
+  content: "";
+  display: inline-block;
+  width: 1.05em;
+  height: 1.05em;
+  margin-right: 0.45em;
+  vertical-align: -0.17em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='5.5' r='4.2' fill='%23e0679a'/%3E%3Ccircle cx='18.18' cy='9.99' r='4.2' fill='%23e0679a'/%3E%3Ccircle cx='15.82' cy='17.26' r='4.2' fill='%23e0679a'/%3E%3Ccircle cx='8.18' cy='17.26' r='4.2' fill='%23e0679a'/%3E%3Ccircle cx='5.82' cy='9.99' r='4.2' fill='%23e0679a'/%3E%3Ccircle cx='12' cy='12' r='2.8' fill='%23f6c453'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition:
+    rotate 0.35s ease,
+    scale 0.25s ease;
+}
+.nav-link:hover::before,
+.group:hover > .nav-link::before,
+.group:focus-within > .nav-link::before {
+  rotate: 72deg;
+  scale: 1.2;
+}
+.nav-link.active::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='5.5' r='4.2' fill='%23ffffff'/%3E%3Ccircle cx='18.18' cy='9.99' r='4.2' fill='%23ffffff'/%3E%3Ccircle cx='15.82' cy='17.26' r='4.2' fill='%23ffffff'/%3E%3Ccircle cx='8.18' cy='17.26' r='4.2' fill='%23ffffff'/%3E%3Ccircle cx='5.82' cy='9.99' r='4.2' fill='%23ffffff'/%3E%3Ccircle cx='12' cy='12' r='2.8' fill='%23f6c453'/%3E%3C/svg%3E");
+}
+
+/* Flowers that bloom open, hold, then fold back in the page background.
+   <BodyBlooms /> places them behind everything, fixed to the screen, so only the
+   bare page background shows them. (Panels, cards and the header cover them.) */
+@keyframes bloom {
+  0%,
+  8% {
+    opacity: 0;
+    scale: 0;
+    rotate: -100deg;
+  }
+  35% {
+    opacity: 0.55;
+    scale: 1.1;
+    rotate: 0deg;
+  }
+  60% {
+    opacity: 0.55;
+    scale: 1;
+    rotate: 12deg;
+  }
+  88%,
+  100% {
+    opacity: 0;
+    scale: 0;
+    rotate: 100deg;
+  }
+}
+.body-bloom {
+  animation: bloom 7s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .body-bloom {
+    animation: none;
+    opacity: 0.35;
+    scale: 1;
+  }
+}
+/* Staff pages keep their soft grey background, painted on the body so the flowers show. */
+body:has(.admin-shell) {
+  background-color: var(--color-blush-light);
+}
+
+/* ---------- Staff area ----------
+   Same look as the public site: serif headings, pill buttons, rounded fields. */
+.admin-shell h1,
+.admin-shell h2 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+/* Every staff heading, in the website's serif and in capitals. Previews of the public site are left as visitors see them. */
+.admin-shell :is(h1, h2, h3, legend):not([data-preview], [data-preview] *) {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.admin-shell h1 {
+  font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+  line-height: 1.1;
+}
+.admin-shell h2 {
+  font-size: 1.5rem;
+}
+.admin-shell .btn {
+  border-radius: 999px;
+  padding: 0.65em 1.5em;
+}
+.admin-shell :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+  border-radius: 0.75rem;
+  border-color: #dcbccb;
+  padding: 0.65rem 1rem;
+}
+.admin-shell :is(input:not([type="checkbox"], [type="radio"]), select, textarea):focus {
+  border-color: var(--color-magenta);
+}
+/* Half the padding on the boxes of the product form (the small "add a choice" boxes keep their own). */
+.admin-shell .compact-fields :is(input:not([type="checkbox"], [type="radio"]), select, textarea):not(.add-choice *) {
+  padding: 0.325rem 0.5rem;
+}
+/* Small label that sits half over the top edge of a panel, like the "Categories" label on the product form.
+   Its font comes from the shared staff-heading rule above, the same as those labels. */
+.admin-shell h2.panel-tag {
+  position: absolute;
+  top: 0;
+  left: 1.25rem;
+  translate: 0 -50%;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  border: 1px solid rgba(179, 32, 95, 0.25);
+  border-radius: 999px;
+  background-color: #fff;
+  padding: 0.125rem 0.625rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+/* Tick boxes in the green choice groups are green too. */
+.admin-shell .choice-group input[type="checkbox"] {
+  accent-color: var(--color-leaf);
+}
+/* The "add a choice" box and button: just big enough for their text. */
+.admin-shell .add-choice :is(input, .btn) {
+  padding: 0.1rem 0.5rem;
+  line-height: 1.4;
+}
+.admin-shell .add-choice .btn {
+  border-width: 1px;
+}
+.admin-shell input[type="checkbox"] {
+  accent-color: var(--color-magenta);
+}
+
+/* ---------- Foldable catalog filters ----------
+   Each group folds with a smooth height animation (0fr -> 1fr grid row), a
+   chevron that turns, and the same hover lift / press feel as the other buttons. */
+.filter-toggle {
+  display: flex;
+  width: 100%;
+  cursor: pointer;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  background: transparent;
+  padding: 0.6rem 0.5rem;
+  font-weight: 700;
+  color: var(--color-ink);
+  text-align: left;
+}
+.filter-toggle:hover {
+  background-color: var(--color-blush);
+  border-color: rgba(179, 32, 95, 0.25);
+  color: var(--color-magenta);
+  box-shadow: 0 4px 10px rgba(138, 22, 72, 0.12);
+}
+.filter-chevron {
+  flex: none;
+  transition: rotate 0.3s ease;
+}
+.filter-group[data-open="true"] .filter-chevron {
+  rotate: 180deg;
+}
+.filter-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.3s ease,
+    opacity 0.25s ease;
+}
+.filter-group[data-open="true"] .filter-body {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.filter-body-inner {
+  overflow: hidden;
+  min-height: 0;
+  padding-inline: 0.5rem;
+}
+.filter-group[data-open="true"] .filter-body-inner {
+  padding-bottom: 0.5rem;
+}
+.filter-body label {
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    padding-left 0.15s ease;
+}
+.filter-body label:hover {
+  padding-left: 0.4rem;
+  color: var(--color-magenta);
+}
+
+/* Add arrangement page: dark green labels with white flowers. */
+.admin-shell legend.tag-green {
+  border-color: #143f2f;
+  background-color: #143f2f;
+  color: #fff;
+}
+/* Soft leaves in the bottom right corner of each green choice box. A background, so menus still open over it. */
+.admin-shell .choice-group,
+.admin-shell .panel.green-panel {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='100' viewBox='0 0 150 100'%3E%3Cg transform='translate(100 55)' opacity='.16'%3E%3Cpath d='M0 40C0 18 18 0 40 0C40 22 22 40 0 40Z' fill='%231f5f46'/%3E%3Cpath d='M5 35L32 8' stroke='%23ffffff' stroke-width='2'/%3E%3C/g%3E%3Cg transform='translate(78 68) rotate(-35 20 20) scale(.75)' opacity='.11'%3E%3Cpath d='M0 40C0 18 18 0 40 0C40 22 22 40 0 40Z' fill='%231f5f46'/%3E%3Cpath d='M5 35L32 8' stroke='%23ffffff' stroke-width='2'/%3E%3C/g%3E%3Cg transform='translate(122 18) rotate(20 20 20) scale(.6)' opacity='.1'%3E%3Cpath d='M0 40C0 18 18 0 40 0C40 22 22 40 0 40Z' fill='%231f5f46'/%3E%3Cpath d='M5 35L32 8' stroke='%23ffffff' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E");
+  background-position: right bottom;
+  background-repeat: no-repeat;
+}
+/* The Add buttons in the choice boxes: solid, in the same dark green as the labels. */
+.admin-shell .choice-group .add-choice .btn {
+  border-color: #143f2f;
+  background-color: #143f2f;
+  color: #fff;
+}
+.admin-shell .choice-group .add-choice .btn:hover:not(:disabled) {
+  border-color: var(--color-leaf);
+  background-color: var(--color-leaf);
+}
+/* Solid "Add" buttons in the same dark green as the box labels. */
+.admin-shell .add-choice .btn {
+  border-color: #143f2f;
+  background-color: #143f2f;
+  color: #fff;
+}
+.admin-shell .add-choice .btn:hover:not(:disabled) {
+  border-color: #1f5f46;
+  background-color: #1f5f46;
+  color: #fff;
+}
+/* Tick boxes across the whole site are drawn as flowers: a pale outline when empty, a pink bloom when ticked. */
+input[type="checkbox"]:not(.sr-only, .hidden) {
+  vertical-align: middle;
+  appearance: none;
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='5.5' r='4.2' fill='none' stroke='%231f5f46' stroke-width='2'/%3E%3Ccircle cx='18.18' cy='9.99' r='4.2' fill='none' stroke='%231f5f46' stroke-width='2'/%3E%3Ccircle cx='15.82' cy='17.26' r='4.2' fill='none' stroke='%231f5f46' stroke-width='2'/%3E%3Ccircle cx='8.18' cy='17.26' r='4.2' fill='none' stroke='%231f5f46' stroke-width='2'/%3E%3Ccircle cx='5.82' cy='9.99' r='4.2' fill='none' stroke='%231f5f46' stroke-width='2'/%3E%3Ccircle cx='12' cy='5.5' r='4.2' fill='%23ffffff'/%3E%3Ccircle cx='18.18' cy='9.99' r='4.2' fill='%23ffffff'/%3E%3Ccircle cx='15.82' cy='17.26' r='4.2' fill='%23ffffff'/%3E%3Ccircle cx='8.18' cy='17.26' r='4.2' fill='%23ffffff'/%3E%3Ccircle cx='5.82' cy='9.99' r='4.2' fill='%23ffffff'/%3E%3Ccircle cx='12' cy='12' r='2.8' fill='%23ffffff'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+input[type="checkbox"]:not(.sr-only, .hidden):checked {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='5.5' r='4.2' fill='%23d9548a'/%3E%3Ccircle cx='18.18' cy='9.99' r='4.2' fill='%23d9548a'/%3E%3Ccircle cx='15.82' cy='17.26' r='4.2' fill='%23d9548a'/%3E%3Ccircle cx='8.18' cy='17.26' r='4.2' fill='%23d9548a'/%3E%3Ccircle cx='5.82' cy='9.99' r='4.2' fill='%23d9548a'/%3E%3Ccircle cx='12' cy='12' r='2.8' fill='%23f6c453'/%3E%3C/svg%3E");
+}
+/* Green containers and solid buttons on the arrangements list. */
+.admin-shell .panel.green-panel {
+  border-color: rgb(31 95 70 / 0.2);
+  background-color: var(--color-leaf-tint);
+}
+.admin-shell .btn.btn-solid-green {
+  border-color: #143f2f;
+  background-color: #143f2f;
+  color: #fff;
+}
+.admin-shell .btn.btn-solid-green:hover:not(:disabled) {
+  border-color: var(--color-leaf);
+  background-color: var(--color-leaf);
+  color: #fff;
+}
+.admin-shell h2.panel-tag.tag-green {
+  border-color: #143f2f;
+  background-color: #143f2f;
+  color: #fff;
+}
+.admin-shell .tbl-green th {
+  border-color: #143f2f;
+  background-color: #143f2f;
+  color: #fff;
+}
+/* Arrangements table: the headings are the filters. */
+.admin-shell .tbl-green th { padding: 0.6rem 0.2rem; font-size: 0.7rem; }
+.admin-shell .tbl-green td { padding: 0.5rem 0.4rem; font-size: 0.85rem; }
+.admin-shell .col-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  cursor: pointer;
+  white-space: nowrap;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  border-radius: 999px;
+  padding: 0.25rem 0.45rem;
+  font: inherit;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #fff;
+}
+.admin-shell .col-filter:hover,
+.admin-shell .col-filter[aria-expanded="true"] { background-color: var(--color-leaf); }
+.admin-shell .col-filter.is-active { border-color: #fff; background-color: var(--color-leaf); }
+.admin-shell .col-count {
+  border-radius: 999px;
+  background-color: #fff;
+  padding: 0 0.35rem;
+  color: #143f2f;
+}
+.admin-shell .col-menu {
+  position: fixed;
+  z-index: 50;
+  width: 15rem;
+  max-height: min(18rem, 50vh);
+  overflow-y: auto;
+  border: 1px solid rgb(31 95 70 / 0.25);
+  border-radius: 0.75rem;
+  background-color: #fff;
+  padding: 0.5rem;
+  box-shadow: 0 10px 24px rgb(31 95 70 / 0.2);
+  color: var(--color-ink);
+  font-size: 0.9rem;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-align: left;
+  text-transform: none;
+}
+.admin-shell .filter-chip {
+  cursor: pointer;
+  border: 1px solid rgb(31 95 70 / 0.3);
+  border-radius: 999px;
+  background-color: #fff;
+  padding: 0.1rem 0.65rem;
+  font-size: 0.8rem;
+  color: var(--color-leaf);
+}

@@ -23,7 +23,7 @@ function Photo({ row, className }: { row: Row; className: string }) {
 function Total({ value, label }: { value: number | string; label: string }) {
   return (
     <div className="rounded-xl border border-leaf/20 bg-white px-4 py-2">
-      <b className="block font-serif text-[1.6rem] leading-none font-normal text-[#143f2f]">{value}</b>
+      <b className="block font-serif text-[1.6rem] leading-none font-normal text-leaf-dark">{value}</b>
       <span className="mt-1 block text-[.75rem] font-bold tracking-[.1em] text-stone uppercase">{label}</span>
     </div>
   )
@@ -34,7 +34,7 @@ function Ranking({ title, note, rows, empty, badge }: { title: string; note: str
   return (
     <div className="flex min-w-0 flex-col rounded-xl border border-leaf/25 bg-white">
       <div className="border-b border-line px-3 py-2">
-        <h3 className="m-0 font-serif text-[1.25rem] font-normal text-[#143f2f]">{title}</h3>
+        <h3 className="m-0 font-serif text-[1.25rem] font-normal text-leaf-dark">{title}</h3>
         <p className="m-0 text-[.8rem] text-stone">{note}</p>
       </div>
       {rows.length === 0 ? (

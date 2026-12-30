@@ -16,7 +16,7 @@ export type ReportData = {
 
 type RGB = [number, number, number]
 const MAGENTA: RGB = [179, 32, 95]
-const GREEN: RGB = [31, 95, 70]
+const GREEN: RGB = [76, 127, 107]
 const INK: RGB = [43, 36, 40]
 const GREY: RGB = [112, 104, 109]
 const LINE: RGB = [228, 220, 224]

@@ -61,8 +61,7 @@ function Group({
   )
 }
 
-// `occasion` is set when the visitor arrived from an occasion link. It is already applied
-// as the filter, so the Occasion group is hidden instead of asking again.
+// `occasion` is set when one occasion is picked. The flower types then start open.
 export default function FilterPanel({ occasion }: { occasion?: { name: string } }) {
   const { options, error } = useSite()
   const [params, setParams] = useSearchParams()
@@ -71,6 +70,14 @@ export default function FilterPanel({ occasion }: { occasion?: { name: string } 
   // On phones and tablets the filters sit behind a burger button. From 860px up they are always shown.
   const [menuOpen, setMenuOpen] = useState(false)
   const active = [...params.keys()].length
+
+  const availableOnly = params.get('available') === '1'
+  const toggleAvailable = () => {
+    const next = new URLSearchParams(params)
+    if (availableOnly) next.delete('available')
+    else next.set('available', '1')
+    setParams(next, { replace: true })
+  }
 
   // Wait for a pause in typing before searching.
   useEffect(() => {
@@ -120,8 +127,12 @@ export default function FilterPanel({ occasion }: { occasion?: { name: string } 
           The filter choices could not be loaded: {error}
         </p>
       )}
+      <label className="mb-3 flex cursor-pointer items-center gap-2 rounded-lg bg-leaf-tint px-3 py-2 font-bold text-leaf">
+        <input type="checkbox" checked={availableOnly} onChange={toggleAvailable} />
+        Available only
+      </label>
       <Group startOpen title="Category" param="category" items={names(options.categories)} />
-      {!occasion && <Group startOpen title="Occasion" param="occasion" items={names(options.occasions)} />}
+      <Group startOpen title="Occasion" param="occasion" items={names(options.occasions)} />
       <Group startOpen title="Number of flowers" param="count" items={names(options.flowerCounts)} />
       <Group startOpen={Boolean(occasion)} title="Flower type" param="flower" items={names(options.flowerTypes)} />
       <Group title="Color" param="color" items={names(options.colors)} />

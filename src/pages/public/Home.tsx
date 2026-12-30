@@ -1,22 +1,26 @@
+import ScrollHints from '../../components/ScrollHints.tsx'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Faq from '../../components/Faq.tsx'
+import FitText from '../../components/FitText.tsx'
 import FloatingPetals from '../../components/FloatingPetals.tsx'
 import HeroSlideshow from '../../components/HeroSlideshow.tsx'
 import Leaf from '../../components/Leaf.tsx'
 import SeasonalSection from '../../components/SeasonalSection.tsx'
 import ProductCard from '../../components/ProductCard.tsx'
 import { ProductGridSkeleton } from '../../components/Skeleton.tsx'
+import { InstagramIcon } from '../../components/SocialIcons.tsx'
 import { useApi, type Option, type Product } from '../../lib/api.ts'
+import { DELIVERY_NOTE, SHOP_ADDRESS, SHOP_HOURS, SHOP_INSTAGRAM } from '../../lib/shop-defaults.ts'
 import { useSite } from '../../lib/site-context.ts'
 
 // Shared by every card in the flower picker, including "Browse all", so they match:
 // a tall arched card with a thin outer line, and a photo slot above the name.
 const flowerCard =
-  'flex h-full flex-col items-center gap-3 rounded-t-[999px] rounded-b-[28px] border border-magenta/35 bg-white px-2.5 pt-2.5 pb-4 text-center font-serif text-[1.05rem] md:max-[1099px]:px-1 md:max-[1099px]:text-[.75rem] text-ink outline outline-1 outline-offset-4 outline-magenta/15 transition-[color,border-color,outline-color,box-shadow,translate,scale] duration-200 ease-out hover:-translate-y-1 hover:border-magenta hover:text-magenta hover:outline-magenta/40 hover:shadow-[0_12px_24px_rgba(138,22,72,.16)] active:translate-y-0 active:scale-95'
+  'flex h-full flex-col items-center gap-3 max-[759px]:gap-1.5 max-[759px]:px-1 max-[759px]:pt-1 max-[759px]:pb-2 max-[759px]:text-[.72rem] max-[759px]:leading-tight max-[759px]:outline-offset-2 rounded-t-[999px] rounded-b-[28px] border border-magenta/35 bg-white px-2.5 pt-2.5 pb-4 text-center font-serif text-[1.05rem] md:max-[1099px]:px-1 md:max-[1099px]:text-[.75rem] text-ink outline outline-1 outline-offset-4 outline-magenta/15 transition-[color,border-color,outline-color,box-shadow,translate,scale] duration-200 ease-out hover:-translate-y-1 hover:border-magenta hover:text-magenta hover:outline-magenta/40 hover:shadow-[0_12px_24px_rgba(138,22,72,.16)] active:translate-y-0 active:scale-95'
 const flowerShape = 'aspect-[4/5] w-full rounded-t-[999px] rounded-b-2xl'
 const flowerSlot = `grid place-items-center ${flowerShape}`
-const flowerName = 'flex min-h-[2.6rem] max-w-full items-center break-words [overflow-wrap:anywhere]'
+const flowerName = 'flex min-h-[2.6rem] max-[759px]:min-h-[2rem] max-w-full items-center w-full'
 
 const FLOWERS_SHOWN = 7
 
@@ -35,8 +39,8 @@ function photoUrl(source: string) {
 }
 
 /**
- * Picks 7 flowers at random, each with one of its photos at random. Flowers that an arrangement
- * uses come first; the others only fill any places left over.
+ * Every flower in random order, each with one of its photos at random. Flowers that an arrangement
+ * uses come first. Phones can slide through them all; wider screens show the first seven.
  */
 function pickFlowers(list: Option[]) {
   const shuffle = (items: Option[]) => {
@@ -47,7 +51,7 @@ function pickFlowers(list: Option[]) {
     return items
   }
   const pool = [...shuffle(list.filter((f) => f.uses > 0)), ...shuffle(list.filter((f) => f.uses === 0))]
-  return pool.slice(0, FLOWERS_SHOWN).map((f) => ({
+  return pool.map((f) => ({
     id: f.id,
     name: f.name,
     image: f.images?.length ? photoUrl(f.images[Math.floor(Math.random() * f.images.length)] ?? '') : null,
@@ -95,31 +99,34 @@ function PlaceholderCard() {
 export default function Home() {
   const { options, shop } = useSite()
   const { occasions } = options
-  const { data: picks } = useApi<Product[]>('/products?pick=today&limit=5')
-  const { data: popular } = useApi<Product[]>('/products?sort=popular&limit=5')
+  const { data: picks } = useApi<Product[]>('/products?pick=today&available=1&limit=5')
+  const { data: popular } = useApi<Product[]>('/products?sort=popular&available=1&limit=5')
   // Premium for now means priced above P1,000. Priciest first, padded to five cards with placeholders.
-  const { data: pricey } = useApi<Product[]>('/products?price=1000-2000&price=over-2000')
-  const premium = [...(pricey ?? [])].sort((a, b) => Number(b.price) - Number(a.price)).slice(0, 5)
+  const { data: pricey } = useApi<Product[]>('/products?price=1000-2000&price=over-2000&available=1')
+  const premium = [...(pricey ?? [])].sort((a, b) => Number(b.salePrice ?? b.price) - Number(a.salePrice ?? a.price)).slice(0, 5)
   const premiumSlots: (Product | null)[] = Array.from({ length: 5 }, (_, i) => premium[i] ?? null)
   const orderOptions = [
     {
       title: 'Pickup',
-      note: shop.address ? `Pick up at the shop, ${shop.address}. Pickup hours to be confirmed.` : 'Pick up at the shop. Pickup hours to be confirmed.',
+      note: `Pick up at the shop, ${shop.address || SHOP_ADDRESS}. Open ${shop.hours || SHOP_HOURS}.`,
       icon: pickupIcon,
     },
-    { title: 'Delivery', note: 'Delivery areas, fees and cut-off times to be confirmed.', icon: deliveryIcon },
+    { title: 'Delivery', note: `Morning (10:00 am – 12:00 pm) or afternoon (1:00 pm – 5:00 pm). ${DELIVERY_NOTE}`, icon: deliveryIcon },
   ]
   // Social media pages for the bottom band.
-  const socials = [{ name: 'Facebook page', href: 'https://www.facebook.com/FreshBlossomsLaguna', icon: facebookIcon }]
-  // A new random set on every visit, so every flower gets its turn. With "Browse all" that makes 8 cards.
+  const socials = [
+    { name: 'Facebook page', href: 'https://www.facebook.com/FreshBlossomsLaguna', icon: facebookIcon },
+    { name: 'Instagram', href: `https://${SHOP_INSTAGRAM}`, icon: <InstagramIcon /> },
+  ]
+  // A new random order on every visit, so every flower gets its turn.
   const flowers = useMemo(() => pickFlowers(options.flowerTypes), [options.flowerTypes])
   return (
     <>
-      <section className="relative isolate flex min-h-[calc(100svh-72px)] flex-col justify-center overflow-hidden bg-blush py-14">
+      <section className="relative isolate flex min-h-[calc(100svh-72px-var(--announce-h,0px))] flex-col justify-center overflow-hidden bg-blush py-14">
         <HeroSlideshow />
         <FloatingPetals />
-        <div className="wrap-left relative z-10 w-full">
-          <div className="lg:max-w-[50%]">
+        <div className="wrap-left pointer-events-none relative z-10 w-full">
+          <div className="pointer-events-auto lg:max-w-[50%]">
             <p className="mb-[1.3em] text-[length:clamp(.75rem,.75vw,.94rem)] font-bold tracking-[.14em] text-leaf uppercase">Flower &amp; gift shop · Los Baños</p>
             <h1 className="mb-[.45em] font-serif text-[length:clamp(2.1rem,4.65vw,5.25rem)] leading-[1.05] font-normal tracking-[-.01em] text-ink">
               Flowers made fresh for <em className="whitespace-nowrap text-magenta italic">every occasion</em>
@@ -143,18 +150,20 @@ export default function Home() {
         <Leaf className="-right-1 -bottom-1 size-8 rotate-[150deg] text-leaf/20" />
         <div className="wrap-wide relative flex flex-col items-center gap-1.5">
           <h2 id="occ-title" className="m-0 shrink-0 text-[.95rem] font-extrabold tracking-[.14em] whitespace-nowrap text-leaf uppercase">Shop by occasion</h2>
-          <ul className="flex max-w-full flex-nowrap justify-center-safe gap-2.5 overflow-x-auto px-1 py-1.5">
-            {occasions.map((o) => (
-              <li key={o.id} className="shrink-0">
-                <Link
-                  to={`/catalog?occasion=${o.id}`}
-                  className="block rounded-full border border-leaf/30 bg-white/60 px-4 py-1 text-[.9rem] font-bold whitespace-nowrap text-leaf transition-[color,background-color,border-color,box-shadow,translate,scale] duration-200 ease-out hover:-translate-y-0.5 hover:border-leaf hover:bg-leaf hover:text-white hover:shadow-[0_6px_14px_rgba(31,95,70,.2)] active:translate-y-0 active:scale-95"
-                >
-                  {o.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <ScrollHints>
+            <ul className="flex max-w-full flex-nowrap justify-center-safe gap-2.5 overflow-x-auto px-1 py-1.5">
+              {occasions.map((o) => (
+                <li key={o.id} className="shrink-0">
+                  <Link
+                    to={`/catalog?occasion=${o.id}`}
+                    className="block rounded-full border border-leaf/30 bg-white/60 px-4 py-1 text-[.9rem] font-bold whitespace-nowrap text-leaf transition-[color,background-color,border-color,box-shadow,translate,scale] duration-200 ease-out hover:-translate-y-0.5 hover:border-leaf hover:bg-leaf hover:text-white hover:shadow-[0_6px_14px_rgba(76,127,107,.2)] active:translate-y-0 active:scale-95"
+                  >
+                    {o.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </ScrollHints>
         </div>
       </section>
       <SeasonalSection />
@@ -210,7 +219,7 @@ export default function Home() {
             {orderOptions.map((o) => (
               <li
                 key={o.title}
-                className="flex items-center gap-3 rounded-2xl border border-leaf/30 bg-white/60 px-4 py-2.5 text-left transition-[border-color,box-shadow,translate] duration-200 ease-out hover:-translate-y-0.5 hover:border-leaf hover:shadow-[0_6px_14px_rgba(31,95,70,.15)]"
+                className="flex items-center gap-3 rounded-2xl border border-leaf/30 bg-white/60 px-4 py-2.5 text-left transition-[border-color,box-shadow,translate] duration-200 ease-out hover:-translate-y-0.5 hover:border-leaf hover:shadow-[0_6px_14px_rgba(76,127,107,.15)]"
               >
                 <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-leaf" aria-hidden="true">{o.icon}</span>
                 <span>
@@ -228,12 +237,15 @@ export default function Home() {
             <h2 id="flower-title" className="mb-1 font-serif text-[length:clamp(1.9rem,3.6vw,2.8rem)] leading-[1.1] font-normal tracking-[-.01em] text-ink">Choose your kind of flower</h2>
             <p className="m-0 text-stone">Pick a flower to see every arrangement made with it.</p>
           </div>
-          <ul className="grid grid-cols-8 gap-3 pt-2 pb-5 max-[759px]:grid-cols-4 max-[519px]:grid-cols-2 min-[1100px]:gap-4">
-            {flowers.map((f) => (
-              <li key={f.id} className="min-w-0">
+          <ScrollHints>
+          <ul
+            className="grid grid-cols-8 gap-3 pt-2 pb-5 max-[759px]:flex max-[759px]:gap-2.5 max-[759px]:overflow-x-auto max-[759px]:px-1.5 max-[759px]:pb-3 max-[759px]:[scrollbar-width:none] max-[759px]:[&>li]:w-[22.5%] max-[759px]:[&>li]:shrink-0 max-[759px]:[overflow-anchor:none] min-[1100px]:gap-4"
+          >
+            {flowers.map((f, i) => (
+              <li key={f.id} className={i < FLOWERS_SHOWN ? 'min-w-0' : 'min-w-0 min-[760px]:hidden'}>
                 <Link to={`/catalog?flower=${f.id}`} className={flowerCard}>
                   <FlowerPhoto src={f.image} />
-                  <span className={flowerName}>{f.name}</span>
+                  <span className={flowerName}><FitText>{f.name}</FitText></span>
                 </Link>
               </li>
             ))}
@@ -245,6 +257,7 @@ export default function Home() {
               </Link>
             </li>
           </ul>
+          </ScrollHints>
         </div>
       </section>
       <Faq />
@@ -260,10 +273,9 @@ export default function Home() {
           <div className="wrap-wide relative z-10 flex flex-col items-center gap-3">
             <img src="/logo.png" alt="" className="block h-auto w-[min(70%,260px)]" width="800" height="491" loading="lazy" />
             <h2 id="social-title" className="m-0 font-serif text-[length:clamp(1.6rem,3vw,2.2rem)] leading-[1.15] font-normal text-ink">Sheila May's Blossoms Flower &amp; Gift Shop</h2>
-            {/* TODO: confirm the founding year with the shop */}
             <p className="m-0 max-w-[60ch] text-balance font-serif text-[1.15rem] text-magenta italic">Bringing joy through beautiful handcrafted flowers since 1996.</p>
-            <p className="m-0 mt-2 max-w-[46ch] text-stone">Follow our page for the latest arrangements and shop updates, or send us a message.</p>
-            {/* TODO: add more pages here (Instagram, TikTok, and so on) as the shop sets them up */}
+            <p className="m-0 mt-2 max-w-[46ch] text-stone">Follow us for the latest arrangements and shop updates, or send us a message.</p>
+            {/* To add another page (TikTok, say), add it to the socials list near the top of Home. */}
             <ul className="flex flex-wrap justify-center gap-3">
               {socials.map((l) => (
                 <li key={l.name}>

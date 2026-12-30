@@ -10,6 +10,10 @@ export type Product = {
   flowers: number | null
   image: string | null
   categories: string[]
+  available?: boolean
+  markedAvailable?: boolean
+  salePrice?: string | null
+  missingFlowers?: string[]
 }
 export type Picture = { id: number; src: string; isPrimary: boolean }
 export type ProductDetail = Omit<Product, 'image'> & {
@@ -21,6 +25,7 @@ export type ProductDetail = Omit<Product, 'image'> & {
   related: Product[]
 }
 export type AdminProduct = {
+  discountPrice: string
   id: number
   name: string
   description: string
@@ -33,6 +38,8 @@ export type AdminProduct = {
   pictures: Picture[]
 }
 export type Option = {
+  /** Only on flower types. */
+  available?: boolean
   id: number
   name: string
   uses: number
@@ -48,6 +55,7 @@ export type Options = {
   flowerCounts: FlowerCountGroup[]
   priceRanges: { id: string; label: string }[]
 }
+export type Announcement = { message: string }
 export type Shop = { description: string; phone: string; messenger: string; address: string; hours: string }
 export type StaffUser = { id: number; email: string; role: 'admin' | 'staff' }
 export type Account = StaffUser & { isYou: boolean }

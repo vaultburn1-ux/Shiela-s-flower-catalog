@@ -4,8 +4,8 @@ import FloatingPetals from '../../components/FloatingPetals.tsx'
 import PresentBrowser from '../../components/PresentBrowser.tsx'
 import ZoomImage from '../../components/ZoomImage.tsx'
 import { useApi, type Product, type ProductDetail } from '../../lib/api.ts'
-import { formatPrice } from '../../lib/format.ts'
 import { useSite } from '../../lib/site-context.ts'
+import PriceTag from '../../components/PriceTag.tsx'
 
 export default function Present() {
   const { options } = useSite()
@@ -61,7 +61,7 @@ export default function Present() {
         )}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 transition-opacity peer-aria-pressed:opacity-0 bg-linear-to-t from-[#14402f] via-[#14402f]/30 via-25% to-transparent to-55% lg:bg-linear-to-l lg:via-[#14402f]/35 lg:via-15% lg:to-40%"
+          className="pointer-events-none absolute inset-0 transition-opacity peer-aria-pressed:opacity-0 bg-linear-to-t from-[#436659] via-[#436659]/30 via-25% to-transparent to-55% lg:bg-linear-to-l lg:via-[#436659]/35 lg:via-15% lg:to-40%"
         />
         {photos.length > 1 && (
           <ul className="absolute inset-x-0 bottom-4 z-10 m-0 flex list-none flex-wrap justify-center gap-2.5 p-0 lg:bottom-6 lg:pr-16" aria-label="Choose a photo">
@@ -82,7 +82,7 @@ export default function Present() {
         )}
       </section>
 
-      <div className="relative isolate grid min-h-0 grid-rows-[auto_1fr_auto] gap-4 overflow-hidden bg-[radial-gradient(circle_at_30%_20%,#2a6b50,#14402f_70%)] p-4 text-white sm:p-6 [&>:not(.pointer-events-none)]:relative [&>:not(.pointer-events-none)]:z-10">
+      <div className="relative isolate grid min-h-0 grid-rows-[auto_1fr_auto] gap-4 overflow-hidden bg-[radial-gradient(circle_at_30%_20%,#3b8f87,#4c7f6b_70%)] p-4 text-white sm:p-6 [&>:not(.pointer-events-none)]:relative [&>:not(.pointer-events-none)]:z-10">
         <FloatingPetals />
         <header className="flex items-end justify-between gap-4">
           <Link to="/admin" className="btn btn-ghost btn-light rounded-full">Exit presentation</Link>
@@ -102,7 +102,7 @@ export default function Present() {
         {p ? (
           <div className="self-center">
             <h1 data-preview className="mb-3 font-serif text-[length:clamp(2.2rem,4vw,4.2rem)] leading-[1.05] font-normal tracking-[-.01em]">{p.name}</h1>
-            <p className="mb-[.5em] font-serif text-[clamp(1.8rem,2.6vw,2.6rem)] text-[#f6c9dc] italic">{formatPrice(p.price)}</p>
+            <p className="mb-[.5em] font-serif text-[clamp(1.8rem,2.6vw,2.6rem)] text-[#f6c9dc] italic"><PriceTag price={p.price} salePrice={p.salePrice} /></p>
             <p>{[p.flowers !== null && `${p.flowers} flowers`, p.categories.join(', ')].filter(Boolean).join('. ')}</p>
             <p className="text-white/60">{index + 1} of {count}</p>
           </div>

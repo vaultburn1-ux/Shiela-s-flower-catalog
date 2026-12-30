@@ -1,3 +1,4 @@
+import ScrollHints from '../../components/ScrollHints.tsx'
 import { useState } from 'react'
 import PanelTag from '../../components/PanelTag.tsx'
 import { useApi } from '../../lib/api.ts'
@@ -5,7 +6,7 @@ import { useApi } from '../../lib/api.ts'
 type Line = { id: number; at: string; email: string; action: string; details: string }
 type Result = { total: number; page: number; pageSize: number; rows: Line[] }
 
-const pillBtn = 'cursor-pointer rounded-full border border-[#143f2f] bg-[#143f2f] px-3.5 py-1 text-[.85rem] font-bold text-white hover:bg-leaf disabled:cursor-not-allowed disabled:opacity-40'
+const pillBtn = 'cursor-pointer rounded-full border border-leaf-dark bg-leaf-dark px-3.5 py-1 text-[.85rem] font-bold text-white hover:bg-leaf disabled:cursor-not-allowed disabled:opacity-40'
 
 /** Colors the action so risky lines stand out. */
 function ActionTag({ action }: { action: string }) {
@@ -51,28 +52,30 @@ export default function Activity() {
           )}
           {data && <span className="ml-auto text-[.9rem] text-stone" aria-live="polite">{data.total} {data.total === 1 ? 'line' : 'lines'}</span>}
         </form>
-        <div className="overflow-x-auto">
-          <table className="tbl tbl-green">
-            <thead>
-              <tr>
-                <th>When</th>
-                <th>Who</th>
-                <th>Action</th>
-                <th>Item</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data?.rows.map((l) => (
-                <tr key={l.id}>
-                  <td className="whitespace-nowrap">{new Date(l.at).toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' })}</td>
-                  <td className="font-bold">{l.email}</td>
-                  <td><ActionTag action={l.action} /></td>
-                  <td>{l.details || <span className="text-stone">—</span>}</td>
+        <ScrollHints>
+          <div className="overflow-x-auto">
+            <table className="tbl tbl-green">
+              <thead>
+                <tr>
+                  <th>When</th>
+                  <th>Who</th>
+                  <th>Action</th>
+                  <th>Item</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {data?.rows.map((l) => (
+                  <tr key={l.id}>
+                    <td className="whitespace-nowrap">{new Date(l.at).toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' })}</td>
+                    <td className="font-bold">{l.email}</td>
+                    <td><ActionTag action={l.action} /></td>
+                    <td>{l.details || <span className="text-stone">—</span>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </ScrollHints>
         {data && data.rows.length === 0 && <p className="mb-0 text-stone">{search ? 'No lines match your search.' : 'Nothing has been logged yet.'}</p>}
         {data && pages > 1 && (
           <div className="mt-4 flex items-center justify-center gap-3">

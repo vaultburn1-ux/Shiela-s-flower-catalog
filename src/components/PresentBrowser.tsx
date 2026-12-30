@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useApi, type Product } from '../lib/api.ts'
-import { formatPrice } from '../lib/format.ts'
 import { useSite } from '../lib/site-context.ts'
+import PriceTag from './PriceTag.tsx'
 
 type Picked = { category: string[]; occasion: string[]; flower: string[]; color: string[]; count: string[]; price: string[] }
 const none: Picked = { category: [], occasion: [], flower: [], color: [], count: [], price: [] }
@@ -61,7 +61,7 @@ export default function PresentBrowser({ currentId, onPick, onClose }: { current
       aria-label="Other arrangements"
       onClose={onClose}
       onClick={(e) => e.target === e.currentTarget && onClose()}
-      className="m-0 ml-auto h-dvh max-h-none w-[min(100vw,44rem)] max-w-none border-0 bg-[radial-gradient(circle_at_30%_10%,#2a6b50,#14402f_70%)] p-0 text-white backdrop:bg-black/50"
+      className="m-0 ml-auto h-dvh max-h-none w-[min(100vw,44rem)] max-w-none border-0 bg-[radial-gradient(circle_at_30%_10%,#3b8f87,#4c7f6b_70%)] p-0 text-white backdrop:bg-black/50"
     >
       <div className="flex h-full flex-col gap-3 p-4 sm:p-6">
         <div className="flex items-center justify-between gap-3">
@@ -131,14 +131,14 @@ export default function PresentBrowser({ currentId, onPick, onClose }: { current
           <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0 sm:grid-cols-5">
             {others?.map((p) => (
               <li key={p.id} className="min-w-0">
-                <button type="button" onClick={() => onPick(p.id)} className="flex h-full w-full cursor-pointer flex-col rounded-xl border-2 border-transparent bg-white p-1.5 text-left text-ink hover:border-[#8fd0ae] focus-visible:border-[#8fd0ae]">
+                <button type="button" onClick={() => onPick(p.id)} className="flex h-full w-full cursor-pointer flex-col rounded-xl border-2 border-transparent bg-white p-1.5 text-left text-ink hover:border-[#a5d9be] focus-visible:border-[#a5d9be]">
                   {p.image ? (
                     <img src={p.image} alt="" loading="lazy" className="aspect-[4/5] w-full rounded-lg object-cover" />
                   ) : (
                     <span className="grid aspect-[4/5] w-full place-items-center rounded-lg bg-leaf-tint text-[.8rem] text-stone">No photo yet</span>
                   )}
                   <span className="mt-1.5 line-clamp-2 text-[.8rem] font-bold leading-snug">{p.name}</span>
-                  <span className="block text-[.8rem] font-bold text-leaf">{formatPrice(p.price)}</span>
+                  <span className="block text-[.8rem] font-bold text-leaf"><PriceTag price={p.price} salePrice={p.salePrice} />{p.available === false && ' · Not available'}</span>
                 </button>
               </li>
             ))}

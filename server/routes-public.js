@@ -1,8 +1,9 @@
 import { Router } from 'express'
 import { query } from './db.js'
 import { currentUser } from './auth.js'
-import { CARD_COLUMNS, catalogFilters, OPTION_QUERIES, PRICE_RANGES, STEM_COUNT_QUERY } from './queries.js'
+import { SALE_COLUMN, AVAILABILITY_COLUMNS, CARD_COLUMNS, catalogFilters, OPTION_QUERIES, PRICE_RANGES, STEM_COUNT_QUERY } from './queries.js'
 import { currentSeason } from './routes-seasonal.js'
+import { currentAnnouncement } from './routes-announcement.js'
 import { HttpError, intId, rateLimit } from './util.js'
 
 export const publicRoutes = Router()
@@ -46,6 +47,7 @@ publicRoutes.get('/shop', (_req, res) => {
 })
 
 publicRoutes.get('/seasonal', currentSeason)
+publicRoutes.get('/announcement', currentAnnouncement)
 
 publicRoutes.get('/products', async (req, res) => {
   const { where, params } = catalogFilters(req.query)
@@ -62,7 +64,7 @@ publicRoutes.get('/products', async (req, res) => {
 publicRoutes.get('/products/:id', async (req, res) => {
   const id = intId(req.params.id)
   const { rows } = await query(
-    `SELECT a.Arrangement_ID AS id, a.Arrangement_Name AS name, a.Description AS description, a.Price AS price,
+    `SELECT a.Arrangement_ID AS id, ${AVAILABILITY_COLUMNS}, a.Arrangement_Name AS name, a.Description AS description, a.Price AS price, ${SALE_COLUMN},
             a.Stem_Count AS flowers,
        COALESCE((SELECT json_agg(json_build_object('id', p.Picture_ID, 'src', p.Image_source, 'isPrimary', p.Is_Primary)
                  ORDER BY p.Is_Primary DESC, p.Picture_ID)
